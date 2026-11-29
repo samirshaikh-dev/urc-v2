@@ -15,30 +15,25 @@ import { deleteLeadAction } from "@/api/contacts/admin/delete-lead";
 import { LeadDetailModal } from "./lead-detail-modal";
 import { toast } from "sonner";
 
-function formatAge(dateInput) {
-  if (!dateInput) return "";
+function formatReceivedDate(dateInput) {
+  if (!dateInput) return "—";
   const date = new Date(dateInput);
-  if (isNaN(date.getTime())) return "";
-  const now = new Date();
-  const diffInSeconds = Math.floor((now - date) / 1000);
-
-  if (diffInSeconds < 60) return "Just now";
-  const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-  const diffInHours = Math.floor(diffInSeconds / 60);
-  if (diffInHours < 24) return `${diffInHours}h ago`;
-  const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays === 1) return "1 day ago";
-  return `${diffInDays} days`;
-}
-
-function formatShortDate(dateInput) {
-  if (!dateInput) return "";
-  const date = new Date(dateInput);
-  if (isNaN(date.getTime())) return "";
+  if (isNaN(date.getTime())) return "—";
   return date.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
+    year: "numeric",
+  });
+}
+
+function formatReceivedTime(dateInput) {
+  if (!dateInput) return "";
+  const date = new Date(dateInput);
+  if (isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
   });
 }
 
@@ -183,8 +178,8 @@ export function LeadsListView({ initialLeads = [] }) {
                 </thead>
                 <tbody className="divide-y divide-[#E7E9E0]">
                   {filteredLeads.map((lead) => {
-                    const age = formatAge(lead.createdAt);
-                    const shortDate = formatShortDate(lead.createdAt);
+                    const formattedDate = formatReceivedDate(lead.createdAt);
+                    const formattedTime = formatReceivedTime(lead.createdAt);
                     const cleanPhone = (lead.phone || "").replace(/[^0-9+]/g, "");
                     const whatsappNumber = cleanPhone.replace(/[^0-9]/g, "");
 
@@ -202,10 +197,10 @@ export function LeadsListView({ initialLeads = [] }) {
                         <td className="py-4 px-6 align-top">
                           <div className="space-y-0.5">
                             <span className="block font-bold text-xs sm:text-sm text-[#111111] group-hover:text-[#650510] transition-colors truncate max-w-xs">
-                              {lead.name || "Buyer Enquiry"}
+                              { lead.name }
                             </span>
                             <span className="block text-xs text-[#687080] truncate max-w-xs">
-                              {lead.company || "Direct Individual"}
+                              { lead.company }
                             </span>
                             <span className="block text-[11px] text-[#888888] font-mono">
                               {lead.id}
@@ -217,23 +212,25 @@ export function LeadsListView({ initialLeads = [] }) {
                         <td className="py-4 px-4 align-top max-w-lg">
                           <div className="space-y-0.5">
                             <span className="block font-bold text-xs sm:text-sm text-[#111111] truncate max-w-md">
-                              {lead.product || "General Requirement"}
+                              { lead.product }
                             </span>
                             <span className="block text-xs text-[#687080] line-clamp-1 max-w-md">
-                              {lead.message || "—"}
+                              { lead.message }
                             </span>
                           </div>
                         </td>
 
-                        {/* 3. Received Date & Age */}
+                        {/* 3. Received Date & Time */}
                         <td className="py-4 px-4 align-top whitespace-nowrap">
                           <div className="space-y-0.5">
                             <span className="block font-medium text-xs sm:text-sm text-[#111111]">
-                              {age}
+                              {formattedDate}
                             </span>
-                            <span className="block text-xs text-[#687080]">
-                              {shortDate}
-                            </span>
+                            {formattedTime && (
+                              <span className="block text-[11px] text-[#687080]">
+                                {formattedTime}
+                              </span>
+                            )}
                           </div>
                         </td>
 
@@ -315,8 +312,8 @@ export function LeadsListView({ initialLeads = [] }) {
             {/* Mobile Card-Based Layout */}
             <div className="sm:hidden divide-y divide-[#E7E9E0]">
               {filteredLeads.map((lead) => {
-                const age = formatAge(lead.createdAt);
-                const shortDate = formatShortDate(lead.createdAt);
+                const formattedDate = formatReceivedDate(lead.createdAt);
+                const formattedTime = formatReceivedTime(lead.createdAt);
                 const cleanPhone = (lead.phone || "").replace(/[^0-9+]/g, "");
                 const whatsappNumber = cleanPhone.replace(/[^0-9]/g, "");
 
@@ -345,8 +342,14 @@ export function LeadsListView({ initialLeads = [] }) {
                       </div>
 
                       <div className="text-right text-xs shrink-0">
-                        <span className="font-medium text-[#111111] block">{age}</span>
-                        <span className="text-[#687080] text-[11px] block">{shortDate}</span>
+                        <span className="font-medium text-[#111111] block">
+                          {formattedDate}
+                        </span>
+                        {formattedTime && (
+                          <span className="text-[#687080] text-[11px] block">
+                            {formattedTime}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -360,10 +363,11 @@ export function LeadsListView({ initialLeads = [] }) {
                       </p>
                     </div>
 
-                    {/* Bottom Row: Received Age & Action Buttons */}
+                    {/* Bottom Row: Received Date & Action Buttons */}
                     <div className="flex items-center justify-between pt-1">
                       <span className="text-xs text-[#687080]">
-                        <strong className="font-medium text-[#111111]">{age}</strong> · {shortDate}
+                        <strong className="font-medium text-[#111111]">{formattedDate}</strong>
+                        {formattedTime ? ` · ${formattedTime}` : ""}
                       </span>
 
                       <div
