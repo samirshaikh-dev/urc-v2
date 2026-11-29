@@ -30,7 +30,7 @@ export default function Home() {
       <HeroSection />
 
       {/* 2. INDUSTRIAL ENGINEERING METRICS STRIP */}
-      <MetricsStrip />
+      {/* <MetricsStrip /> */}
 
       {/* 3. PRODUCT CATALOGUE BENTO SHOWCASE */}
       <ProductBento />
