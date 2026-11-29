@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import {
   Search,
   Inbox,
@@ -9,8 +9,6 @@ import {
   Eye,
   MessageSquare,
   Trash2,
-  Building,
-  MoreHorizontal,
   X,
 } from "lucide-react";
 import { deleteLeadAction } from "@/api/contacts/admin/delete-lead";
@@ -49,19 +47,6 @@ export function LeadsListView({ initialLeads = [] }) {
   const [leads, setLeads] = useState(initialLeads);
   const [selectedLead, setSelectedLead] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const [openMenuId, setOpenMenuId] = useState(null);
-  const menuRef = useRef(null);
-
-  // Close overflow menu on outside click
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setOpenMenuId(null);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   // Filter leads by search query (matches ID, name, company, email, phone, product, message)
   const filteredLeads = useMemo(() => {
@@ -100,7 +85,6 @@ export function LeadsListView({ initialLeads = [] }) {
       toast.error("Failed to delete enquiry.");
     } finally {
       setDeletingId(null);
-      setOpenMenuId(null);
     }
   };
 
@@ -203,7 +187,6 @@ export function LeadsListView({ initialLeads = [] }) {
                     const shortDate = formatShortDate(lead.createdAt);
                     const cleanPhone = (lead.phone || "").replace(/[^0-9+]/g, "");
                     const whatsappNumber = cleanPhone.replace(/[^0-9]/g, "");
-                    const isMenuOpen = openMenuId === lead.id;
 
                     const mailtoHref = `mailto:${lead.email}?subject=${encodeURIComponent(
                       `Quotation Response — ${lead.product || "United RubCork"}`
@@ -257,10 +240,10 @@ export function LeadsListView({ initialLeads = [] }) {
                         {/* 4. Actions */}
                         <td className="py-4 px-6 align-top text-right whitespace-nowrap">
                           <div
-                            className="inline-flex items-center justify-end gap-1.5 relative"
+                            className="inline-flex items-center justify-end gap-1.5"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            {/* View Details Button */}
+                            {/* View Details */}
                             <button
                               type="button"
                               onClick={() => setSelectedLead(lead)}
@@ -271,82 +254,55 @@ export function LeadsListView({ initialLeads = [] }) {
                               <Eye className="size-4" />
                             </button>
 
-                            {/* Main Action: Reply */}
+                            {/* Reply by Email */}
                             <a
                               href={mailtoHref}
-                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#D9DCD1] bg-white hover:bg-[#F1F2EA] text-xs font-semibold text-[#111111] shadow-2xs transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#D9DCD1] bg-white hover:bg-[#F1F2EA] text-xs font-semibold text-[#111111] shadow-2xs transition-colors"
                               title="Reply by email"
                             >
                               <Mail className="size-3.5 text-[#687080]" />
                               <span>Reply</span>
                             </a>
 
-                            {/* Overflow Menu (⋯) */}
-                            <div className="relative" ref={isMenuOpen ? menuRef : null}>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenMenuId(isMenuOpen ? null : lead.id);
-                                }}
-                                className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:bg-[#F1F2EA] flex items-center justify-center text-[#687080] hover:text-[#111111] shadow-2xs transition-colors cursor-pointer"
-                                title="More actions"
-                                aria-label="More actions"
+                            {/* Call Buyer */}
+                            {cleanPhone && (
+                              <a
+                                href={`tel:${cleanPhone}`}
+                                className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:bg-[#F1F2EA] flex items-center justify-center text-[#687080] hover:text-[#111111] shadow-2xs transition-colors"
+                                title="Call buyer"
+                                aria-label="Call buyer"
                               >
-                                <MoreHorizontal className="size-4" />
-                              </button>
+                                <Phone className="size-3.5" />
+                              </a>
+                            )}
 
-                              {isMenuOpen && (
-                                <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl border border-[#D9DCD1] bg-white shadow-xl z-30 py-1.5 animate-in fade-in zoom-in-95 duration-100 text-left">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedLead(lead);
-                                      setOpenMenuId(null);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F7F8F4] transition-colors cursor-pointer text-left"
-                                  >
-                                    <Eye className="size-3.5 text-[#687080]" />
-                                    <span>View details</span>
-                                  </button>
+                            {/* WhatsApp */}
+                            {whatsappNumber && (
+                              <a
+                                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                                  `Hello ${lead.name || "there"}, following up on your enquiry (${lead.id}) with United RubCork.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:bg-emerald-50 hover:border-emerald-200 flex items-center justify-center text-[#687080] hover:text-emerald-700 shadow-2xs transition-colors"
+                                title="Chat on WhatsApp"
+                                aria-label="Chat on WhatsApp"
+                              >
+                                <MessageSquare className="size-3.5" />
+                              </a>
+                            )}
 
-                                  {cleanPhone && (
-                                    <a
-                                      href={`tel:${cleanPhone}`}
-                                      className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F7F8F4] transition-colors"
-                                      onClick={() => setOpenMenuId(null)}
-                                    >
-                                      <Phone className="size-3.5 text-[#687080]" />
-                                      <span>Call buyer</span>
-                                    </a>
-                                  )}
-
-                                  {whatsappNumber && (
-                                    <a
-                                      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-                                        `Hello ${lead.name || "there"}, following up on your enquiry (${lead.id}) with United RubCork.`
-                                      )}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-50 transition-colors"
-                                      onClick={() => setOpenMenuId(null)}
-                                    >
-                                      <MessageSquare className="size-3.5 text-emerald-600" />
-                                      <span>Chat on WhatsApp</span>
-                                    </a>
-                                  )}
-
-                                  <button
-                                    type="button"
-                                    onClick={(e) => handleDelete(lead.id, lead.name, e)}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 transition-colors cursor-pointer border-t border-[#E7E9E0] mt-1"
-                                  >
-                                    <Trash2 className="size-3.5 text-red-600" />
-                                    <span>Delete enquiry</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
+                            {/* Delete Enquiry */}
+                            <button
+                              type="button"
+                              disabled={deletingId === lead.id}
+                              onClick={(e) => handleDelete(lead.id, lead.name, e)}
+                              className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:border-red-200 hover:bg-red-50 hover:text-red-700 flex items-center justify-center text-[#687080] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
+                              title="Delete enquiry"
+                              aria-label="Delete enquiry"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -363,7 +319,6 @@ export function LeadsListView({ initialLeads = [] }) {
                 const shortDate = formatShortDate(lead.createdAt);
                 const cleanPhone = (lead.phone || "").replace(/[^0-9+]/g, "");
                 const whatsappNumber = cleanPhone.replace(/[^0-9]/g, "");
-                const isMenuOpen = openMenuId === lead.id;
 
                 const mailtoHref = `mailto:${lead.email}?subject=${encodeURIComponent(
                   `Quotation Response — ${lead.product || "United RubCork"}`
@@ -412,10 +367,10 @@ export function LeadsListView({ initialLeads = [] }) {
                       </span>
 
                       <div
-                        className="flex items-center gap-1.5 relative"
+                        className="flex items-center gap-1.5"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {/* View Details Button */}
+                        {/* View Details */}
                         <button
                           type="button"
                           onClick={() => setSelectedLead(lead)}
@@ -426,76 +381,55 @@ export function LeadsListView({ initialLeads = [] }) {
                           <Eye className="size-4" />
                         </button>
 
+                        {/* Reply */}
                         <a
                           href={mailtoHref}
-                          className="h-8 px-3 rounded-lg border border-[#D9DCD1] bg-white text-xs font-semibold text-[#111111] inline-flex items-center gap-1 shadow-2xs"
+                          className="h-8 px-2.5 rounded-lg border border-[#D9DCD1] bg-white text-xs font-semibold text-[#111111] inline-flex items-center gap-1.5 shadow-2xs hover:bg-[#F1F2EA] transition-colors"
+                          title="Reply by email"
                         >
                           <Mail className="size-3.5 text-[#687080]" />
                           <span>Reply</span>
                         </a>
 
-                        <div className="relative" ref={isMenuOpen ? menuRef : null}>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenuId(isMenuOpen ? null : lead.id);
-                            }}
-                            className="size-8 rounded-lg border border-[#D9DCD1] bg-white flex items-center justify-center text-[#687080]"
+                        {/* Call */}
+                        {cleanPhone && (
+                          <a
+                            href={`tel:${cleanPhone}`}
+                            className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:bg-[#F1F2EA] flex items-center justify-center text-[#687080] shadow-2xs transition-colors"
+                            title="Call buyer"
+                            aria-label="Call buyer"
                           >
-                            <MoreHorizontal className="size-4" />
-                          </button>
+                            <Phone className="size-3.5" />
+                          </a>
+                        )}
 
-                          {isMenuOpen && (
-                            <div className="absolute right-0 bottom-full mb-1.5 w-44 rounded-xl border border-[#D9DCD1] bg-white shadow-xl z-30 py-1.5 text-left">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedLead(lead);
-                                  setOpenMenuId(null);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F7F8F4] transition-colors cursor-pointer text-left"
-                              >
-                                <Eye className="size-3.5 text-[#687080]" />
-                                <span>View details</span>
-                              </button>
-                              {cleanPhone && (
-                                <a
-                                  href={`tel:${cleanPhone}`}
-                                  className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#111111]"
-                                  onClick={() => setOpenMenuId(null)}
-                                >
-                                  <Phone className="size-3.5 text-[#687080]" />
-                                  <span>Call buyer</span>
-                                </a>
-                              )}
+                        {/* WhatsApp */}
+                        {whatsappNumber && (
+                          <a
+                            href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                              `Hello ${lead.name || "there"}, following up on your enquiry (${lead.id}) with United RubCork.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:bg-emerald-50 hover:border-emerald-200 flex items-center justify-center text-[#687080] hover:text-emerald-700 shadow-2xs transition-colors"
+                            title="Chat on WhatsApp"
+                            aria-label="Chat on WhatsApp"
+                          >
+                            <MessageSquare className="size-3.5" />
+                          </a>
+                        )}
 
-                              {whatsappNumber && (
-                                <a
-                                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-                                    `Hello ${lead.name || "there"}, following up on your enquiry (${lead.id}) with United RubCork.`
-                                  )}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-emerald-800"
-                                  onClick={() => setOpenMenuId(null)}
-                                >
-                                  <MessageSquare className="size-3.5 text-emerald-600" />
-                                  <span>WhatsApp</span>
-                                </a>
-                              )}
-
-                              <button
-                                type="button"
-                                onClick={(e) => handleDelete(lead.id, lead.name, e)}
-                                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-700 border-t border-[#E7E9E0] mt-1"
-                              >
-                                <Trash2 className="size-3.5 text-red-600" />
-                                <span>Delete enquiry</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                        {/* Delete */}
+                        <button
+                          type="button"
+                          disabled={deletingId === lead.id}
+                          onClick={(e) => handleDelete(lead.id, lead.name, e)}
+                          className="size-8 rounded-lg border border-[#D9DCD1] bg-white hover:border-red-200 hover:bg-red-50 hover:text-red-700 flex items-center justify-center text-[#687080] shadow-2xs transition-colors cursor-pointer disabled:opacity-40"
+                          title="Delete enquiry"
+                          aria-label="Delete enquiry"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
                       </div>
                     </div>
                   </div>
