@@ -91,7 +91,7 @@ export function AdminSidebar() {
           <div className="flex items-center justify-between px-2 pt-1 pb-4 border-b border-[#D9DCD1]/60">
             {!collapsed && (
               <span className="text-[11px] font-semibold uppercase tracking-widest text-[#687080]">
-                MENU
+                CRM & CMS
               </span>
             )}
             <button
