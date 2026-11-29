@@ -6,9 +6,11 @@ import { escapeHtml } from "./utils.js";
  * Design: minimal, white background, clean typography, mobile-friendly.
  * Brand: Deep Maroon (#650510), Orange (#F58634), Yellow (#FCC813).
  * No gradients, no banners. Comfortable spacing throughout.
+ * Includes enquiry reference / inquiry number prominently.
  */
 export function generateCustomerConfirmationEmail(lead) {
-  const { name, company, email, phone, product, message } = lead;
+  const { id, reference, enquiryId, name, company, email, phone, product, message } = lead;
+  const refId = id || reference || enquiryId || null;
 
   return `
 <!DOCTYPE html>
@@ -17,7 +19,7 @@ export function generateCustomerConfirmationEmail(lead) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Enquiry Received — United RubCork</title>
+  <title>${refId ? `[${escapeHtml(refId)}] ` : ""}Enquiry Received — United RubCork</title>
   <!--[if mso]>
   <noscript>
     <xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
@@ -42,14 +44,33 @@ export function generateCustomerConfirmationEmail(lead) {
             </td>
           </tr>
 
+          ${refId ? `
+          <!-- ── Reference Strip ── -->
+          <tr>
+            <td style="background-color: #FAFAFA; padding: 14px 32px; border-bottom: 1px solid #F3F4F6;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td>
+                    <p style="margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #9CA3AF;">Enquiry Reference No.</p>
+                    <p style="margin: 3px 0 0; font-size: 15px; font-weight: 700; font-family: 'Courier New', Courier, monospace; color: #650510; letter-spacing: 0.5px;">${escapeHtml(refId)}</p>
+                  </td>
+                  <td align="right" style="vertical-align: middle;">
+                    <span style="display: inline-block; background-color: #FFFFFF; border: 1px solid #E5E7EB; color: #4B5563; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px;">Quote Ref</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          ` : ""}
+
           <!-- ── Greeting ── -->
           <tr>
-            <td style="padding: 36px 32px 0;">
+            <td style="padding: 32px 32px 0;">
               <h1 style="margin: 0 0 12px; font-size: 22px; font-weight: 700; color: #111111; line-height: 1.3;">
                 Thank you, ${escapeHtml(name)}.
               </h1>
               <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #4B5563;">
-                We've received your enquiry and your requirements have been saved. Our technical sales team will review your submission and get back to you as soon as possible.
+                We've received your enquiry${refId ? ` (Ref: <strong style="color: #650510; font-family: 'Courier New', Courier, monospace;">${escapeHtml(refId)}</strong>)` : ""} and your requirements have been registered. Our technical sales team will review your submission and contact you shortly.
               </p>
             </td>
           </tr>
@@ -67,6 +88,14 @@ export function generateCustomerConfirmationEmail(lead) {
               <p style="margin: 0 0 16px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #9CA3AF;">Enquiry Summary</p>
 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+
+                ${refId ? `
+                <!-- Enquiry Reference -->
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #F3F4F6; vertical-align: top; width: 36%; font-size: 13px; color: #6B7280;">Enquiry No. / Ref</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #F3F4F6; vertical-align: top; font-size: 13px; font-weight: 700; font-family: 'Courier New', Courier, monospace; color: #650510;">${escapeHtml(refId)}</td>
+                </tr>
+                ` : ""}
 
                 <!-- Company -->
                 <tr>
@@ -108,6 +137,11 @@ export function generateCustomerConfirmationEmail(lead) {
                     <p style="margin: 0; font-size: 13px; line-height: 1.65; color: #4B5563;">
                       Our team will review your dimensional, material, and quantity requirements. If we need any clarification, we'll reach out to <strong style="color: #111111;">${escapeHtml(email)}</strong>. Expect a response within <strong style="color: #111111;">24 business hours</strong>.
                     </p>
+                    ${refId ? `
+                    <p style="margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: #6B7280;">
+                      For drawing submissions or direct WhatsApp follow-ups, please quote Enquiry Ref: <strong style="color: #650510; font-family: 'Courier New', Courier, monospace;">${escapeHtml(refId)}</strong>.
+                    </p>
+                    ` : ""}
                   </td>
                 </tr>
               </table>

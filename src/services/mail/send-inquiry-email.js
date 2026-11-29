@@ -37,7 +37,7 @@ export async function sendContactInquiryEmails(lead) {
       const info = await transporter.sendMail({
         from: `"${siteName}" <${fromEmail}>`,
         to: lead.email,
-        subject: `Thank you for your enquiry | ${siteName}`,
+        subject: `Thank you for your enquiry${lead.id ? ` [Ref: ${lead.id}]` : ""} | ${siteName}`,
         html: generateCustomerConfirmationEmail(lead),
       });
       console.log(`[mail] Customer confirmation sent. MessageId: ${info.messageId}`);
