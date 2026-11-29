@@ -10,7 +10,7 @@ export const COMPANY_INFO = {
     "unitedrubcork@gmail.com",
     "sales.unitedrubcork@gmail.com",
   ],
-  phone: "+91 99985 86016",
+  phone: "+91 99985 86017",
   phones: [
     "+91 99985 86016",
     "+91 99985 86017",
