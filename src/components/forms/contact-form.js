@@ -566,7 +566,7 @@ function ContactFormInner() {
               </>
             ) : (
               <>
-                <span>Submit Enquiry</span>
+                <span>Submit Via Email</span>
                 <ArrowRight
                   className="size-4 ml-1.5 transition-transform duration-200 group-hover:translate-x-1"
                   aria-hidden="true"
