@@ -295,52 +295,7 @@ export function LeadDetailModal({ lead, onClose, onUpdate }) {
             </div>
           </div>
 
-          {/* Optional Internal Notes Toggle */}
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => setShowNotes(!showNotes)}
-              className="text-xs font-semibold text-[#687080] hover:text-[#111111] flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <span>{showNotes ? "Hide internal notes" : `Internal notes (${(lead.notes || []).length})`}</span>
-            </button>
-
-            {showNotes && (
-              <div className="mt-3 rounded-2xl border border-[#E7E9E0] bg-[#F7F8F4] p-4 space-y-3">
-                <form onSubmit={handleAddNote} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={noteText}
-                    onChange={(e) => setNoteText(e.target.value)}
-                    placeholder="Add an internal follow-up note..."
-                    className="flex-1 rounded-xl border border-[#D9DCD1] bg-white px-3 py-1.5 text-xs text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#650510]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isAddingNote || !noteText.trim()}
-                    className="px-3 py-1.5 rounded-xl bg-[#650510] text-white text-xs font-semibold hover:bg-[#4f040c] transition-colors disabled:opacity-40 cursor-pointer"
-                  >
-                    Add
-                  </button>
-                </form>
-
-                {lead.notes && lead.notes.length > 0 ? (
-                  <div className="space-y-2 max-h-40 overflow-y-auto">
-                    {lead.notes.map((n) => (
-                      <div key={n.id} className="text-xs bg-white p-2.5 rounded-xl border border-[#E7E9E0]">
-                        <p className="text-[#111111]">{n.text}</p>
-                        <span className="text-[10px] text-[#687080] block mt-1">
-                          {new Date(n.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[#687080]">No internal notes yet.</p>
-                )}
-              </div>
-            )}
-          </div>
+    
         </div>
 
         {/* Fixed Bottom Action Bar */}
