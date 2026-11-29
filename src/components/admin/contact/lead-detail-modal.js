@@ -180,7 +180,7 @@ export function LeadDetailModal({ lead, onClose, onUpdate }) {
           <div className="rounded-xl border border-[#D9DCD1] bg-[#FFFFFF] p-4 shadow-2xs space-y-1.5">
             <span className="text-[11px] font-semibold text-[#687080] uppercase tracking-wider flex items-center gap-1.5">
               <Layers className="size-3.5 text-[#650510]" />
-              <span>Requested Material / Solution</span>
+              <span>Interested Product</span>
             </span>
             <p className="text-sm font-bold text-[#111111]">
               {lead.product || "General Industrial Inquiry"}
@@ -190,59 +190,13 @@ export function LeadDetailModal({ lead, onClose, onUpdate }) {
           {/* Full Requirement Message */}
           <div className="space-y-1.5">
             <span className="text-[11px] font-semibold text-[#687080] uppercase tracking-wider">
-              Buyer Technical Specifications &amp; Requirement Notes
+              Buyer Specifications &amp; Requirements
             </span>
             <div className="rounded-xl border border-[#D9DCD1] bg-[#F7F8F2] p-4 text-xs sm:text-sm leading-relaxed text-[#111111] whitespace-pre-wrap">
               {lead.message}
             </div>
           </div>
 
-          {/* Internal Follow-Up Notes */}
-          <div className="space-y-3 pt-2">
-            <span className="text-[11px] font-semibold text-[#687080] uppercase tracking-wider flex items-center gap-1.5">
-              <MessageSquare className="size-3.5 text-[#650510]" />
-              <span>Internal Team Notes &amp; Follow-Up History</span>
-            </span>
-
-            {/* Add note form */}
-            <form onSubmit={handleAddNote} className="flex gap-2">
-              <input
-                type="text"
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                placeholder="Log a call, quotation number, or follow-up note..."
-                className="flex-1 h-9 rounded-lg border border-[#D9DCD1] bg-white px-3 text-xs text-[#111111] placeholder:text-[#687080] focus:border-[#650510] focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={isAddingNote || !noteText.trim()}
-                className="h-9 px-3.5 rounded-lg border border-[#D9DCD1] bg-white hover:bg-[#F1F2EA] text-xs font-semibold text-[#111111] flex items-center gap-1.5 transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
-              >
-                <Plus className="size-3.5" />
-                <span>Add Note</span>
-              </button>
-            </form>
-
-            {/* Existing notes */}
-            {notes.length === 0 ? (
-              <p className="text-xs text-[#687080] italic">No internal notes logged yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {notes.map((n, idx) => (
-                  <div
-                    key={n.id || idx}
-                    className="rounded-lg border border-[#D9DCD1] bg-white p-3 text-xs space-y-1 shadow-2xs"
-                  >
-                    <div className="flex items-center justify-between text-[10px] text-[#687080]">
-                      <span className="font-semibold text-[#111111]">{n.author || "Admin"}</span>
-                      <span>{new Date(n.createdAt).toLocaleDateString("en-IN")}</span>
-                    </div>
-                    <p className="text-xs text-[#111111]">{n.text}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Modal Footer */}

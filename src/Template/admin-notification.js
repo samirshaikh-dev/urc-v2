@@ -55,7 +55,7 @@ export function generateAdminNotificationEmail(lead) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td>
-                    <p style="margin: 0; font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.8px;">Reference</p>
+                    <p style="margin: 0; font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.8px;">Inquiry ID</p>
                     <p style="margin: 2px 0 0; font-size: 14px; font-weight: 700; font-family: 'Courier New', Courier, monospace; color: #650510;">${escapeHtml(refId)}</p>
                   </td>
                   <td align="right">
